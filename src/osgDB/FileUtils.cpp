@@ -11,15 +11,6 @@
  * OpenSceneGraph Public License for more details.
 */
 
-// handle TCHAR type on various platforms
-// #ifndef is inspired by https://svn.apache.org/repos/asf/logging/log4cxx/tags/v0_9_4/include/log4cxx/helpers/tchar.h
-// defining type as plain char is from unzip.h, line 64
-
-#ifndef TCHAR
-typedef char TCHAR;
-#endif
-
-
 // currently this impl is for _all_ platforms, except as defined.
 // the mac version will change soon to reflect the path scheme under osx, but
 // for now, the above include is commented out, and the below code takes precedence.
@@ -34,6 +25,8 @@ typedef char TCHAR;
     #include <direct.h> // for _mkdir
 
     #define mkdir(x,y) _mkdir((x))
+    #define getcwd _getcwd
+    #define chdir _chdir
 
 #if !defined(__MINGW32__)
     #define stat64 _stati64
@@ -243,7 +236,7 @@ std::string osgDB::getCurrentWorkingDirectory( void )
 #ifndef MAX_PATH
     #define MAX_PATH 1024
 #endif
-    TCHAR rootdir[MAX_PATH];
+    char rootdir[MAX_PATH];
     if(getcwd(rootdir,MAX_PATH-1))
     {
         return(rootdir);
@@ -767,6 +760,7 @@ bool osgDB::containsCurrentWorkingDirectoryReference(const FilePathList& paths)
 
     void osgDB::appendPlatformSpecificLibraryFilePaths(FilePathList& filepath)
     {
+#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP)
         // See http://msdn2.microsoft.com/en-us/library/ms682586.aspx
 
         // Safe DLL search mode changes the DLL search order to search for
@@ -894,7 +888,9 @@ bool osgDB::containsCurrentWorkingDirectoryReference(const FilePathList& paths)
             // when a DLL is found, so I see no point in removing duplicates.
             convertStringPathIntoFilePathList(OSGDB_FILENAME_TO_STRING(ptr), filepath);
         }
-
+#else
+        // UWP skips the desktop DLL search paths
+#endif
         appendInstallationLibraryFilePaths(filepath);
     }
 

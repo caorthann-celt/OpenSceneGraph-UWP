@@ -96,10 +96,15 @@ DynamicLibrary::HANDLE DynamicLibrary::getLibraryHandle( const std::string& libr
     HANDLE handle = NULL;
 
 #if defined(WIN32) && !defined(__CYGWIN__)
+#if !WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP)
+    // UWP loads libraries from the installed package
+    handle = LoadPackagedLibrary(convertUTF8toUTF16(osgDB::getSimpleFileName(libraryName)).c_str(), 0);
+#else
 #ifdef OSG_USE_UTF8_FILENAME
     handle = LoadLibraryW(  convertUTF8toUTF16(libraryName).c_str() );
 #else
     handle = LoadLibrary( libraryName.c_str() );
+#endif
 #endif
 #elif defined(__APPLE__) && defined(APPLE_PRE_10_3)
     NSObjectFileImage image;
