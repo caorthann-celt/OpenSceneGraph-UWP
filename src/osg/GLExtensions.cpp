@@ -35,6 +35,10 @@
         #define NOMINMAX
     #endif // NOMINMAX
     #include <windows.h>
+    #if !WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP)
+        #define OSG_WINDOWS_UWP
+        #include <SDL_video.h>
+    #endif
 #elif defined(__APPLE__)
     // The NS*Symbol* stuff found in <mach-o/dyld.h> is deprecated.
     // Since 10.3 (Panther) OS X has provided the dlopen/dlsym/dlclose
@@ -174,7 +178,7 @@ bool osg::isGLExtensionOrVersionSupported(unsigned int contextID, const char *ex
                 if (*startOfWord!=0) extensionSet.insert(std::string(startOfWord));
             }
 
-    #if defined(_WIN32) && (defined(OSG_GL1_AVAILABLE) || defined(OSG_GL2_AVAILABLE) || defined(OSG_GL3_AVAILABLE))
+    #if defined(_WIN32) && !defined(OSG_WINDOWS_UWP) && (defined(OSG_GL1_AVAILABLE) || defined(OSG_GL2_AVAILABLE) || defined(OSG_GL3_AVAILABLE))
 
             // add WGL extensions to the list
 
@@ -339,6 +343,11 @@ OSG_INIT_SINGLETON_PROXY(GLExtensionDisableStringInitializationProxy, osg::getGL
             static void *handle = dlopen("libGL.so", RTLD_NOW);
         #endif
         return dlsym(handle, funcName);
+
+    #elif defined(OSG_WINDOWS_UWP)
+
+        // UWP asks SDL for Mesa OpenGL entry points
+        return SDL_GL_GetProcAddress(funcName);
 
     #elif defined(_WIN32)
 

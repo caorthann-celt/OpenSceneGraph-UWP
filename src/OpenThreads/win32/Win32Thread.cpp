@@ -429,9 +429,14 @@ int Thread::cancel()
     //    if( (pd->cancelMode == 1) || (WaitForSingleObject(pd->tid,INFINITE)!=WAIT_OBJECT_0) )
         if( pd->cancelMode == 1 )
         {
+#if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP)
             // did not terminate cleanly force termination
             pd->isRunning = false;
             return TerminateThread(pd->tid.get(),(DWORD)-1);
+#else
+            // UWP cannot force a thread to stop here
+            return -1;
+#endif
         }
     }
 

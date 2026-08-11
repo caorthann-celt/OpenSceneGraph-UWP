@@ -711,7 +711,8 @@ CONFIGURE_FILE("${CMAKE_CURRENT_SOURCE_DIR}/src/osg/Version.in"
 # Set Version Info resource file
 
 
-IF(MSVC)
+# UWP does not use the desktop version resource
+IF(MSVC AND NOT CMAKE_SYSTEM_NAME STREQUAL "WindowsStore")
     SET(OPENSCENEGRAPH_VERSIONINFO_RC "${PROJECT_BINARY_DIR}/PlatformSpecifics/Windows/OpenSceneGraphVersionInfo.rc")
     CONFIGURE_FILE("${CMAKE_CURRENT_SOURCE_DIR}/PlatformSpecifics/Windows/OpenSceneGraphVersionInfo.rc.in"
                    "${OPENSCENEGRAPH_VERSIONINFO_RC}")

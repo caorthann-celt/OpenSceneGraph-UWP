@@ -297,10 +297,14 @@ std::string osgDB::getRealPath(const std::string& path)
 
     std::wstring wpath = convertUTF8toUTF16(path);
     wchar_t retbuf[MAX_PATH + 1];
-    wchar_t tempbuf1[MAX_PATH + 1];
     if (GetFullPathNameW(wpath.c_str(), _countof(retbuf), retbuf, NULL)==0) {
         return path;
     }
+#if !WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP)
+    // UWP keeps the full path without desktop cleanup
+    return convertUTF16toUTF8(retbuf);
+#else
+    wchar_t tempbuf1[MAX_PATH + 1];
     // Force drive letter to upper case
     if ((retbuf[1] == ':') && iswlower(retbuf[0]))
         retbuf[0] = towupper(retbuf[0]);
@@ -326,6 +330,7 @@ std::string osgDB::getRealPath(const std::string& path)
         FilePath.append(getSimpleFileName(retbuf8));
         return FilePath;
     }
+#endif
 
 #else
 
